@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bangjeje.dev | Design. Code. Motion. by Jajang Nurjaman</title>
+    <!-- Favicon - Ikon di Tab Browser -->
+    <link rel="icon" type="image/jpeg" href="https://scontent.fcgk42-1.fna.fbcdn.net/v/t39.30808-6/499960416_122132370668709911_5949886286306713044_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=SD22SeAEspoQ7kNvwF-fc0h&_nc_oc=Admo1M2Xbrv0bqgvsZC57qOGikCeqV1hx2ogUPuhaCj1xp3_PYKi2A0KZmppLxU4joGom3_w1eZqSstiizTr8KxI&_nc_zt=23&_nc_ht=scontent.fcgk42-1.fna&_nc_gid=4mKG8o39Uia6T_RjOQ9ipg&_nc_ss=8&oh=00_AfxosR1dT3HcIG5pUYGix8vGwEKgKZgZFoeuYo3a_Oahtw&oe=69BB0B4E">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Flaticon Uicons CDN -->
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css'>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-primary: #000000;
+            --text-secondary: #555555;
+            --accent: #1a1a1a;
+            --border-color: #eeeeee;
+            --light-gray: #f9f9f9;
+            --transition-smooth: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-bounce: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* --- PREVENTS TEXT SELECTION INTERFERING WITH AESTHETICS --- */
+        ::selection {
+            background: #000;
+            color: #fff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            width: 100%;
+            position: relative;
+        }
+
+        /* --- BEAUTIFUL TOUCHES: TEXTURE & GRID --- */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -2;
+            background-image: 
+                linear-gradient(to right, rgba(0,0,0,0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0,0,0,0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* --- AMBIENT BACKGROUND ANIMATION --- */
+        body::before, body::after {
+            content: "";
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.4;
+            filter: blur(140px);
+            will-change: transform;
+        }
+
+        body::before {
+            background: radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.05) 0%, transparent 40%);
+            animation: ambientMoveOne 30s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            background: radial-gradient(circle at 80% 70%, rgba(0, 0, 0, 0.03) 0%, transparent 40%);
+            animation: ambientMoveTwo 40s ease-in-out infinite alternate;
+        }
+
+        @keyframes ambientMoveOne {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(10%, 10%) rotate(10deg); }
+        }
+
+        @keyframes ambientMoveTwo {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-10%, -10%) scale(1.1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body::before, body::after {
+                animation: none;
+            }
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        /* --- ANIMATION UTILITIES --- */
+        @media (prefers-reduced-motion: no-preference) {
+            .reveal {
+                opacity: 0;
+                transform: translateY(40px);
+                transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+                will-change: transform, opacity;
+            }
+
+            .reveal.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .delay-1 { transition-delay: 0.15s; }
+            .delay-2 { transition-delay: 0.3s; }
+            .delay-3 { transition-delay: 0.45s; }
+
+            .hero-entrance {
+                opacity: 0;
+                transform: translateY(50px);
+                animation: heroFadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            }
+
+            @keyframes heroFadeUp {
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            /* --- PREMIUM HEADLINE ANIMATION: SLIDE FROM LEFT + STROKE TO SOLID --- */
+            .masked-word {
+                display: inline-block;
+                overflow: hidden;
+                vertical-align: bottom;
+                padding-bottom: 5px;
+                margin-right: 0.15em;
+            }
+            
+            .masked-word-inner {
+                display: inline-block;
+                transform: translateX(-100px); /* Start from left */
+                opacity: 0;
+                color: transparent; /* Transparent fill */
+                -webkit-text-stroke: 1px #000; /* Start with stroke */
+                animation: premiumHeadlineEntry 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                will-change: transform, opacity, color;
+            }
+
+            /* Entrance Stagger for Words */
+            .delay-word-1 { animation-delay: 0.2s; }
+            .delay-word-2 { animation-delay: 0.4s; }
+            .delay-word-3 { animation-delay: 0.6s; }
+
+            @keyframes premiumHeadlineEntry {
+                0% {
+                    transform: translateX(-100px);
+                    opacity: 0;
+                    color: transparent;
+                    -webkit-text-stroke: 1px #000;
+                }
+                50% {
+                    opacity: 1;
+                    color: transparent;
+                    -webkit-text-stroke: 1px #000;
+                }
+                100% {
+                    transform: translateX(0);
+                    opacity: 1;
+                    color: #000; /* Solid fill at end */
+                    -webkit-text-stroke: 1px transparent; /* Fade out stroke */
+                }
+            }
+        }
+
+        /* Kelas Utilitas */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+            width: 100%;
+        }
+
+        .section-padding {
+            padding: 100px 0;
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Navigasi */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0);
+            backdrop-filter: blur(0px);
+            z-index: 1000;
+            border-bottom: 1px solid transparent;
+            transition: var(--transition-smooth);
+        }
+
+        nav.scrolled {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            height: 70px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .nav-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            height: 90px;
+            transition: var(--transition-smooth);
+        }
+
+        nav.scrolled .nav-container {
+            height: 70px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            justify-self: start;
+        }
+
+        .logo-img {
+            width: 38px;
+            height: 38px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 1.5px solid var(--text-primary);
+            transition: var(--transition-smooth);
+        }
+
+        .logo-container:hover .logo-img {
+            transform: rotate(15deg);
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            justify-self: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            position: relative;
+            transition: var(--transition-smooth);
+            opacity: 0.6;
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            width: 0;
+            height: 1.5px;
+            background: var(--text-primary);
+            transition: var(--transition-smooth);
+            transform: translateX(-50%);
+        }
+
+        .nav-links a:hover::after {
+            width: 20px;
+        }
+
+        .nav-cta {
+            justify-self: end;
+        }
+
+        .btn-nav {
+            padding: 10px 24px;
+            border: 1.5px solid var(--text-primary);
+            border-radius: 50px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-nav:hover {
+            background: var(--text-primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Bagian Hero */
+        #hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(3.5rem, 10vw, 7.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            letter-spacing: -5px;
+            color: #000;
+            /* Force single line */
+            white-space: nowrap;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 900px;
+            margin: 0 auto 40px;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 20px 48px;
+            background: var(--text-primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 100px;
+            transition: var(--transition-smooth);
+            border: 1.5px solid var(--text-primary);
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.85rem;
+        }
+
+        .btn:hover {
+            background: transparent;
+            color: var(--text-primary);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--text-primary);
+            border: 1.5px solid white;
+        }
+
+        .btn-white:hover {
+            background: transparent;
+            color: white !important;
+            border-color: white;
+        }
+
+        /* --- UPDATED HERO PILL STYLE --- */
+        .tagline-pill-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #000;
+            background: #fff;
+            border-radius: 50px;
+            font-weight: 600;
+            padding: 8px 18px; /* Tighter padding */
+            margin-bottom: 25px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #000;
+            border-radius: 50%;
+            display: inline-block;
+            animation: statusPulse 2s infinite;
+        }
+
+        @keyframes statusPulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0.5;
+            transition: var(--transition-smooth);
+        }
+
+        .scroll-line {
+            width: 1.5px;
+            height: 50px;
+            background: linear-gradient(to bottom, var(--text-primary), transparent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scroll-line::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            animation: scrollLineAnim 2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes scrollLineAnim {
+            to { top: 100%; }
+        }
+
+        /* Bagian About */
+        .grid-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+            align-items: center;
+        }
+
+        .about-image {
+            position: relative;
+            padding: 20px;
+        }
+
+        .about-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 60px;
+            height: 60px;
+            border-top: 2px solid #000;
+            border-left: 2px solid #000;
+            z-index: 1;
+        }
+
+        .about-image img {
+            width: 100%;
+            aspect-ratio: 4/5;
+            object-fit: cover;
+            filter: grayscale(100%);
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 2px;
+        }
+
+        .about-image:hover img {
+            filter: grayscale(0%);
+            transform: scale(1.02);
+        }
+
+        .about-text h2 {
+            font-size: 3rem;
+            margin-bottom: 30px;
+            letter-spacing: -2px;
+            line-height: 1.1;
+        }
+
+        .section-title h2 {
+            font-size: 3.5rem;
+            letter-spacing: -2px;
+            margin-bottom: 0px;
+            text-align: center;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .service-card {
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(5px);
+            padding: 60px 45px;
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: var(--transition-smooth);
+            border-radius: 12px;
+        }
+
+        .service-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--text-primary);
+            background: #fff;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.06);
+        }
+
+        .service-icon {
+            margin-bottom: 35px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-gray);
+            border-radius: 16px;
+            font-size: 1.2rem;
+            transition: var(--transition-bounce);
+        }
+
+        .service-card:hover .service-icon {
+            background: var(--text-primary);
+            color: white;
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        /* Portfolio */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        .portfolio-item {
+            position: relative;
+            background: #111;
+            aspect-ratio: 16 / 10;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 50px;
+            transition: var(--transition-smooth);
+            border-radius: 16px;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+        }
+
+        .portfolio-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 60%);
+            z-index: 1;
+            transition: var(--transition-smooth);
+        }
+
+        .portfolio-item .project-cat {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            opacity: 0.7;
+            position: relative;
+            z-index: 2;
+            color: #fff;
+        }
+
+        .portfolio-item h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 2;
+            color: #fff;
+            transition: var(--transition-smooth);
+        }
+
+        .portfolio-item:hover {
+            transform: scale(0.98);
+        }
+
+        .portfolio-item:hover h3 {
+            transform: translateX(10px);
+        }
+
+        /* Testimonials */
+        .testi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .testi-card {
+            background: #000;
+            padding: 50px;
+            border-radius: 20px;
+            color: white;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .testi-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+        }
+
+        .testi-quote {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .testi-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .testi-img-icon {
+            font-size: 40px;
+            color: #444;
+        }
+
+        .testi-info h4 {
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .testi-info p {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        /* CTA Section */
+        #cta {
+            background: var(--text-primary);
+            color: white;
+            text-align: center;
+            padding: 120px 0;
+        }
+
+        /* Footer */
+        footer {
+            padding: 120px 0 50px;
+            background: var(--bg-color);
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .footer-logo-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .footer-logo-img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 1px solid #000;
+            filter: grayscale(100%) contrast(1.2);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: var(--transition-smooth);
+            opacity: 0.7;
+        }
+
+        .footer-links a:hover {
+            opacity: 1;
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 40px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .copyright {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        /* --- REFINED LANGUAGE SWITCHER --- */
+        .lang-switcher {
+            display: flex;
+            gap: 8px;
+            background: var(--light-gray);
+            padding: 4px;
+            border-radius: 50px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 50px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: var(--transition-smooth);
+            color: var(--text-secondary);
+            outline: none;
+        }
+
+        .lang-btn img {
+            width: 18px; /* Slightly larger flags */
+            height: 18px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(0,0,0,0.1);
+            transition: var(--transition-smooth);
+        }
+
+        .lang-btn.active {
+            background: white;
+            color: var(--text-primary);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 24px;
+            padding: 50px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            background: none;
+            border: none;
+            transition: var(--transition-smooth);
+        }
+
+        .cap-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: var(--light-gray);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            margin: 0 8px 8px 0;
+            font-weight: 500;
+        }
+
+        /* Responsif */
+        @media (max-width: 992px) {
+            .grid-two, .services-grid, .portfolio-grid, .testi-grid, .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 50px;
+            }
+            .hero-content h1 { font-size: 4rem; letter-spacing: -2px; white-space: normal; }
+            .container { padding: 0 25px; }
+            .nav-container { grid-template-columns: 1fr auto; }
+            .nav-links { display: none; }
+            .footer-bottom { flex-direction: column; gap: 20px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise-overlay"></div>
+    <div class="bg-grid"></div>
+
+    <nav id="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo-container">
+                <img src="https://scontent.fcgk42-1.fna.fbcdn.net/v/t39.30808-6/499960416_122132370668709911_5949886286306713044_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=SD22SeAEspoQ7kNvwF-fc0h&_nc_oc=Admo1M2Xbrv0bqgvsZC57qOGikCeqV1hx2ogUPuhaCj1xp3_PYKi2A0KZmppLxU4joGom3_w1eZqSstiizTr8KxI&_nc_zt=23&_nc_ht=scontent.fcgk42-1.fna&_nc_gid=h-8dkEmagFOMDDUEyhay5Q&_nc_ss=8&oh=00_AfyPH22HY5DYBBavotE4XIhT4UePB_UU1LYQt33mDF7ucg&oe=69BA628E" alt="Logo bangjeje.dev" class="logo-img">
+                <span class="logo-text">bangjeje.dev</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="#about" data-i18n="nav_about">About</a>
+                <a href="#services" data-i18n="nav_services">Services</a>
+                <a href="#portfolio" data-i18n="nav_work">Work</a>
+            </div>
+
+            <div class="nav-cta">
+                <a href="https://wa.me/62281288137369" target="_blank" class="btn-nav" data-i18n="nav_cta">Get In Touch</a>
+            </div>
+        </div>
+    </nav>
+
+    <section id="hero">
+        <div class="container hero-content">
+            <div class="tagline-pill-hero hero-entrance delay-1">
+                <span class="status-dot"></span>
+                <span data-i18n="hero_pill">Available Now</span>
+            </div>
+            <h1>
+                <span class="masked-word"><span class="masked-word-inner delay-word-1">Design.</span></span>
+                <span class="masked-word"><span class="masked-word-inner delay-word-2">Code.</span></span>
+                <span class="masked-word"><span class="masked-word-inner delay-word-3">Motion.</span></span>
+            </h1>
+            <p class="hero-entrance delay-3" data-i18n="hero_desc">World-class agency quality in an exclusive personal service format by <strong>Jajang Nurjaman</strong>.</p>
+            <div class="hero-entrance delay-4">
+                <a href="https://wa.me/62281288137369" target="_blank" class="btn" data-i18n="hero_btn">Start Collaboration</a>
+            </div>
+        </div>
+
+        <div class="scroll-indicator hero-entrance delay-4">
+            <span style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <section id="about" class="section-padding">
+        <div class="container grid-two">
+            <div class="about-image reveal">
+                <img src="https://scontent.fcgk42-1.fna.fbcdn.net/v/t39.30808-6/605212101_122099937645190137_351598952682950773_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=nbvZjhIPQcMQ7kNvwFFHXRZ&_nc_oc=AdkupgoS56NnDViEMAUbonRManzmU84hjTcxZ-oZP5153NLxZsRUcR3buuVGK458ncReXmHp7XTLfK5--vdS_0WP&_nc_zt=23&_nc_ht=scontent.fcgk42-1.fna&_nc_gid=HayKZF6MO_ZqxK3ua6SUrA&_nc_ss=8&oh=00_AfyyFU3ZFY6g08trg_HcXFcKKmY2DEvoNefyz5ZBPogo-w&oe=69BA5729" alt="Jajang Nurjaman Portrait">
+            </div>
+            <div class="about-text reveal delay-1">
+                <div class="tagline-pill" data-i18n="about_pill" style="border: 1px solid rgba(0,0,0,0.1); background: #f9f9f9; padding: 6px 16px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; display: inline-block;">Personal Agency</div>
+                <h2 data-i18n="about_title">One Person,<br>Global Agency Standards.</h2>
+                <p data-i18n="about_desc1">I am Jajang Nurjaman. At bangjeje.dev, I combine high-end designer visual sharpness with the technical prowess of a professional app developer.</p>
+                <p data-i18n="about_desc2">Forget slow agency bureaucracy. Here, you get direct communication with the executor, an agile process, and uncompromisingly precise results.</p>
+                <div style="margin-top: 30px;">
+                    <a href="https://wa.me/62281288137369" target="_blank" class="btn" data-i18n="about_btn">Consult Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="section-padding">
+        <div class="container">
+            <div class="section-title reveal">
+                <h2 data-i18n="services_title">Core Services</h2>
+            </div>
+            <div class="services-grid">
+                <div class="service-card reveal delay-1">
+                    <div class="service-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <h3 data-i18n="s1_title">UI/UX Design</h3>
+                    <p data-i18n="s1_desc">Creating intuitive, functional digital experiences with a premium aesthetic that strengthens your brand.</p>
+                </div>
+                <div class="service-card reveal delay-2">
+                    <div class="service-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    </div>
+                    <h3 data-i18n="s2_title">Graphic Design</h3>
+                    <p data-i18n="s2_desc">Strong visual branding, from logo identities to elegant and high-class digital marketing materials.</p>
+                </div>
+                <div class="service-card reveal delay-3">
+                    <div class="service-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    <h3 data-i18n="s3_title">Web & App Dev</h3>
+                    <p data-i18n="s3_desc">Building digital platforms with high performance, clean code, and perfect responsiveness on every device.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio" class="section-padding">
+        <div class="container">
+            <div class="section-title reveal">
+                <h2 data-i18n="portfolio_title">Selected Work</h2>
+            </div>
+            <div class="portfolio-grid">
+                <!-- Portfolio items with Direct Links -->
+                <div class="portfolio-item reveal delay-1" onclick="openModal('uiux')" style="background-image: url('https://scontent.fcgk42-1.fna.fbcdn.net/v/t39.30808-6/650781668_122118224565194510_831587147097451386_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=13d280&_nc_ohc=hkocB43CsXgQ7kNvwF-fc0h&_nc_oc=Admo1M2Xbrv0bqgvsZC57qOGikCeqV1hx2ogUPuhaCj1xp3_PYKi2A0KZmppLxU4joGom3_w1eZqSstiizTr8KxI&_nc_zt=23&_nc_ht=scontent.fcgk42-1.fna&_nc_gid=h-8dkEmagFOMDDUEyhay5Q&_nc_ss=8&oh=00_AfyPH22HY5DYBBavotE4XIhT4UePB_UU1LYQt33mDF7ucg&oe=69BA5115');">
+                    <span class="project-cat">UI/UX Strategy</span>
+                    <h3>Premium Design System</h3>
+                </div>
+                <div class="portfolio-item reveal delay-2" onclick="openModal('graphic')" style="background-image: url('https://scontent.fcgk42-1.fna.fbcdn.net/v/t39.30808-6/651159660_122118224601194510_3723013759673254713_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=13d280&_nc_ohc=KLOrcacInRIQ7kNvwESKKqp&_nc_oc=AdkDCdaxzCKjxaLiG21cU7ucL4kmRuooBFMt95UrcNDx34RcF446F2m1-BXVKQakgRmL1ghy9GR9eF95bf4wxEWh&_nc_zt=23&_nc_ht=scontent.fcgk42-1.fna&_nc_gid=h-8dkEmagFOMDDUEyhay5Q&_nc_ss=8&oh=00_AfyPH22HY5DYBBavotE4XIhT4UePB_UU1LYQt33mDF7ucg&oe=69BA429B');">
+                    <span class="project-cat">Graphic Design</span>
+                    <h3>Visual Brand Identity</h3>
+                </div>
+                <div class="portfolio-item reveal delay-1" onclick="openModal('web')" style="background-image: url('https://scontent.fcgk42-1.fna.fbcdn.net/v/t39.30808-6/650391348_122118224679194510_1366628145465136714_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=13d280&_nc_ohc=foj0Z_nSnjEQ7kNvwGGWk6t&_nc_oc=Admo1M2Xbrv0bqgvsZC57qOGikCeqV1hx2ogUPuhaCj1xp3_PYKi2A0KZmppLxU4joGom3_w1eZqSstiizTr8KxI&_nc_zt=23&_nc_ht=scontent.fcgk42-1.fna&_nc_gid=h-8dkEmagFOMDDUEyhay5Q&_nc_ss=8&oh=00_AfyPH22HY5DYBBavotE4XIhT4UePB_UU1LYQt33mDF7ucg&oe=69BA5EC6');">
+                    <span class="project-cat">Web Development</span>
+                    <h3>Custom Web Solutions</h3>
+                </div>
+                <div class="portfolio-item reveal delay-2" onclick="openModal('app')" style="background-image: url('https://scontent.fcgk42-1.fna.fbcdn.net/v/t39.30808-6/651172413_122118224547194510_3329037907540031773_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=13d280&_nc_ohc=hkocB43CsXgQ7kNvwF-fc0h&_nc_oc=Admo1M2Xbrv0bqgvsZC57qOGikCeqV1hx2ogUPuhaCj1xp3_PYKi2A0KZmppLxU4joGom3_w1eZqSstiizTr8KxI&_nc_zt=23&_nc_ht=scontent.fcgk42-1.fna&_nc_gid=h-8dkEmagFOMDDUEyhay5Q&_nc_ss=8&oh=00_AfyPH22HY5DYBBavotE4XIhT4UePB_UU1LYQt33mDF7ucg&oe=69BA67A4');">
+                    <span class="project-cat">App Development</span>
+                    <h3>Next-Gen Mobile App</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="section-padding">
+        <div class="container">
+            <div class="section-title reveal">
+                <h2 data-i18n="testi_title">Testimonials</h2>
+                <p data-i18n="testi_sub" style="color: var(--text-secondary); margin-top: 0px; text-align: center; font-weight: 500;">What people say about working with me</p>
+            </div>
+            <div class="testi-grid">
+                <div class="testi-card reveal delay-1">
+                    <p class="testi-quote" data-i18n="testi_q1">"Jajang is a very talented animator, script writer, and graphic designer. His creativity and ability to bring ideas into visual form make his work stand out."</p>
+                    <div class="testi-author">
+                        <i class="fi fi-sr-circle-user testi-img-icon"></i>
+                        <div class="testi-info">
+                            <h4>Yunny Raharja</h4>
+                            <p data-i18n="testi_p1">Franchise Owner — Supermarket GAPS Diet Indonesia</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card reveal delay-2">
+                    <p class="testi-quote" data-i18n="testi_q2">"Whenever Jajang works on a project, he brings unique ideas and delivers meaningful results. His positive attitude and dedication make every collaboration enjoyable."</p>
+                    <div class="testi-author">
+                        <i class="fi fi-sr-circle-user testi-img-icon"></i>
+                        <div class="testi-info">
+                            <h4>Roh Budianto</h4>
+                            <p data-i18n="testi_p2">Head of HR | Strategic People Systems & Business Performance</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testi-card reveal delay-3">
+                    <p class="testi-quote" data-i18n="testi_q3">"Jajang is an exceptional UI/UX Designer and Motion Artist. His ability to turn complex ideas into intuitive designs and engaging animations makes him a valuable collaborator."</p>
+                    <div class="testi-author">
+                        <i class="fi fi-sr-circle-user testi-img-icon"></i>
+                        <div class="testi-info">
+                            <h4>Arif Zamzam</h4>
+                            <p data-i18n="testi_p3">Sr. UI/UX Designer & Full Stack Developer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="cta">
+        <div class="container reveal">
+            <h2 data-i18n="cta_title" style="font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -2px; margin-bottom: 20px;">Have a Big Idea?<br>Let's Make It Real.</h2>
+            <p style="margin-bottom: 40px; font-size: 1.2rem; opacity: 0.8;" data-i18n="cta_desc">Consult your design or development needs with me now.</p>
+            <a href="https://wa.me/62281288137369" target="_blank" class="btn btn-white" data-i18n="cta_btn">Contact Me Now</a>
+        </div>
+    </section>
+
+    <footer class="reveal">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Branding -->
+                <div class="footer-col-brand">
+                    <div class="footer-logo-box">
+                        <img src="https://scontent.fcgk42-1.fna.fbcdn.net/v/t39.30808-6/499960416_122132370668709911_5949886286306713044_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=SD22SeAEspoQ7kNvwF-fc0h&_nc_oc=Admo1M2Xbrv0bqgvsZC57qOGikCeqV1hx2ogUPuhaCj1xp3_PYKi2A0KZmppLxU4joGom3_w1eZqSstiizTr8KxI&_nc_zt=23&_nc_ht=scontent.fcgk42-1.fna&_nc_gid=h-8dkEmagFOMDDUEyhay5Q&_nc_ss=8&oh=00_AfyPH22HY5DYBBavotE4XIhT4UePB_UU1LYQt33mDF7ucg&oe=69BA628E" alt="Logo Footer" class="footer-logo-img">
+                        <h4 style="font-size: 1.4rem; font-weight: 700;">bangjeje.dev</h4>
+                    </div>
+                    <p data-i18n="footer_motto" style="max-width: 280px; font-size: 0.95rem; opacity: 0.7; margin-top: 15px;">Building Design. Code. Motion. with precise personal craftsmanship.</p>
+                </div>
+                <div class="footer-col">
+                    <h5 style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.75rem; margin-bottom: 25px; font-weight: 700;">Sitemap</h5>
+                    <ul class="footer-links">
+                        <li><a href="#about" data-i18n="nav_about">About</a></li>
+                        <li><a href="#services" data-i18n="nav_services">Services</a></li>
+                        <li><a href="#portfolio" data-i18n="nav_work">Work</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5 style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.75rem; margin-bottom: 25px; font-weight: 700;">Connect</h5>
+                    <ul class="footer-links">
+                        <li><a href="#" target="_blank">Instagram</a></li>
+                        <li><a href="#" target="_blank">LinkedIn</a></li>
+                        <li><a href="#" target="_blank">Github</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5 style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.75rem; margin-bottom: 25px; font-weight: 700;">Inquiries</h5>
+                    <ul class="footer-links">
+                        <li><a href="https://wa.me/62281288137369" target="_blank">WhatsApp</a></li>
+                        <li><a href="mailto:jajangnurjaman.official@gmail.com">Email Me</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="copyright" data-i18n="copyright">
+                    &copy; 2024 bangjeje.dev | Design. Code. Motion. from Indonesia.
+                </div>
+                <!-- FIXED LANGUAGE SWITCHER ICONS -->
+                <div class="lang-switcher">
+                    <button class="lang-btn" onclick="setLanguage('id')" id="btn-id">
+                        <img src="https://flagcdn.com/id.svg" alt="ID"> ID
+                    </button>
+                    <button class="lang-btn active" onclick="setLanguage('en')" id="btn-en">
+                        <img src="https://flagcdn.com/us.svg" alt="EN"> EN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Section -->
+    <div id="service-modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+        <div class="modal-content" id="modal-content-wrapper">
+            <button class="close-modal" onclick="closeModal()">✕</button>
+            <div class="modal-body" id="modal-body">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const servicesData = {
+            id: {
+                graphic: {
+                    title: "Graphic Design",
+                    desc: "Membantu kebutuhan desain visual untuk memperkuat identitas brand, komunikasi pemasaran, dan materi promosi dengan pendekatan yang modern, rapi, dan profesional.",
+                    badges: ["Logo", "Brand Identity", "Social Media Design", "Marketing Collateral", "Poster Design", "Banner Design", "Presentation Design", "Motion Graphic", "Print Design", "Packaging Design"],
+                    scope: "Bisa membantu berbagai kebutuhan graphic design, kecuali 3D dan 4D design.",
+                    cta: "Diskusikan Project"
+                },
+                uiux: {
+                    title: "UI/UX Design",
+                    desc: "Merancang tampilan dan pengalaman digital yang intuitif, modern, dan berorientasi pada pengguna untuk website, dashboard, maupun aplikasi mobile.",
+                    badges: ["Wireframe", "User Flow", "Prototype", "Website Design", "Mobile App Design", "Dashboard Design", "Landing Page Design", "Design System", "UX Research", "Interaction Design"],
+                    scope: "Bisa membantu mulai dari eksplorasi visual, struktur halaman, hingga prototype yang siap dikembangkan.",
+                    cta: "Diskusikan Project"
+                },
+                web: {
+                    title: "Web Development",
+                    desc: "Membangun website yang modern, responsif, cepat, dan sesuai kebutuhan bisnis maupun personal branding, dari landing page sederhana hingga website company profile.",
+                    badges: ["Landing Page", "Company Profile", "Portfolio Website", "Responsive Website", "Custom Website", "Frontend Development", "HTML CSS JavaScript", "Website Maintenance", "CMS Integration", "Performance Optimization"],
+                    scope: "Bisa membantu pembuatan website dari nol, redesign, maupun pengembangan lanjutan sesuai kebutuhan.",
+                    cta: "Diskusikan Project"
+                },
+                app: {
+                    title: "App Development",
+                    desc: "Membangun pengembangan tampilan dan solusi aplikasi digital yang fokus pada fungsionalitas, pengalaman pengguna, dan kesiapan implementasi produk.",
+                    badges: ["Mobile App Interface", "App Prototype", "App Frontend", "Product Development", "MVP Development", "User Flow", "Cross Platform App", "Dashboard App", "System Interface", "App Consultation"],
+                    scope: "Cocok untuk kebutuhan validasi ide, pengembangan MVP, hingga tampilan aplikasi yang siap dipresentasikan atau dikembangkan lebih lanjut.",
+                    cta: "Diskusikan Project"
+                }
+            },
+            en: {
+                graphic: {
+                    title: "Graphic Design",
+                    desc: "Assisting with visual design needs to strengthen brand identity, marketing communication, and promotional materials with a modern, clean, and professional approach.",
+                    badges: ["Logo", "Brand Identity", "Social Media Design", "Marketing Collateral", "Poster Design", "Banner Design", "Presentation Design", "Motion Graphic", "Print Design", "Packaging Design"],
+                    scope: "Able to assist with various graphic design needs, except 3D and 4D design.",
+                    cta: "Discuss Project"
+                },
+                uiux: {
+                    title: "UI/UX Design",
+                    desc: "Designing intuitive, modern, and user-oriented digital interfaces and experiences for websites, dashboards, and mobile applications.",
+                    badges: ["Wireframe", "User Flow", "Prototype", "Website Design", "Mobile App Design", "Dashboard Design", "Landing Page Design", "Design System", "UX Research", "Interaction Design"],
+                    scope: "Assisting from visual exploration and page structure to ready-to-develop prototypes.",
+                    cta: "Discuss Project"
+                },
+                web: {
+                    title: "Web Development",
+                    desc: "Building modern, responsive, and fast websites tailored to business or personal branding needs, from simple landing pages to corporate websites.",
+                    badges: ["Landing Page", "Company Profile", "Portfolio Website", "Responsive Website", "Custom Website", "Frontend Development", "HTML CSS JavaScript", "Website Maintenance", "CMS Integration", "Performance Optimization"],
+                    scope: "Assisting in building websites from scratch, redesigning, or further development as needed.",
+                    cta: "Discuss Project"
+                },
+                app: {
+                    title: "App Development",
+                    desc: "Assisting in the development of digital application interfaces and solutions focused on functionality, user experience, and product readiness.",
+                    badges: ["Mobile App Interface", "App Prototype", "App Frontend", "Product Development", "MVP Development", "User Flow", "Cross Platform App", "Dashboard App", "System Interface", "App Consultation"],
+                    scope: "Ideal for idea validation, MVP development, or application interfaces ready for presentation or further development.",
+                    cta: "Discuss Project"
+                }
+            }
+        };
+
+        const translations = {
+            id: {
+                nav_about: "Tentang",
+                nav_services: "Layanan",
+                nav_work: "Karya",
+                nav_cta: "Hubungi Saya",
+                hero_pill: "Aktif Sekarang",
+                hero_desc: "Kualitas kerja agency kelas dunia dalam format layanan personal yang eksklusif oleh <strong>Jajang Nurjaman</strong>.",
+                hero_btn: "Mulai Kolaborasi",
+                about_pill: "Agensi Personal",
+                about_title: "Satu Orang,<br>Standar Agency Global.",
+                about_desc1: "Saya adalah Jajang Nurjaman. Di bangjeje.dev, saya menggabungkan ketajaman visual desainer kelas atas dengan ketangguhan teknis seorang developer aplikasi profesional.",
+                about_desc2: "Lupakan birokrasi agency yang lambat. Di sini, Anda mendapatkan komunikasi langsung dengan eksekutor, proses yang lincah, dan hasil yang presisi tanpa kompromi.",
+                about_btn: "Konsultasi Sekarang",
+                services_title: "Layanan Utama",
+                s1_title: "UI/UX Design",
+                s1_desc: "Menciptakan pengalaman digital yang intuitif, fungsional, dan memiliki estetika premium yang memperkuat brand Anda.",
+                s2_title: "Graphic Design",
+                s2_desc: "Visual branding yang kuat, mulai dari identitas logo hingga materi pemasaran digital yang elegan dan berkelas.",
+                s3_title: "Web & App Dev",
+                s3_desc: "Membangun platform digital dengan performa tinggi, clean code, dan responsivitas sempurna di setiap perangkat.",
+                portfolio_title: "Karya Terpilih",
+                testi_title: "Testimoni",
+                testi_sub: "Apa kata mereka tentang bekerja dengan saya",
+                testi_q1: "\"Jajang adalah animator, penulis naskah, dan desainer grafis yang sangat berbakat. Kreativitas dan kemampuannya untuk mewujudkan ide ke dalam bentuk visual membuat karyanya menonjol.\"",
+                testi_p1: "Pemilik Waralaba — Supermarket GAPS Diet Indonesia",
+                testi_q2: "\"Setiap kali Jajang mengerjakan sebuah proyek, dia membawa ide-ide unik dan memberikan hasil yang bermakna. Sikap positif dan dedikasinya membuat setiap kolaborasi menyenangkan.\"",
+                testi_p2: "Head of HR | Strategic People Systems & Business Performance",
+                testi_q3: "\"Jajang adalah Desainer UI/UX dan Motion Artist yang luar biasa. Kemampuannya untuk mengubah ide rumit menjadi desain yang intuitif dan animasi yang menarik menjadikannya kolaborator yang berharga.\"",
+                testi_p3: "Sr. UI/UX Designer & Full Stack Developer",
+                cta_title: "Punya Ide Besar?<br>Mari Kita Wujudkan.",
+                cta_desc: "Konsultasikan kebutuhan desain atau pengembangan Anda sekarang.",
+                cta_btn: "Hubungi Saya Sekarang",
+                footer_motto: "Membangun Desain. Kode. Motion. dengan sentuhan personal yang presisi.",
+                copyright: "&copy; 2024 bangjeje.dev | Desain. Kode. Motion. dari Indonesia."
+            },
+            en: {
+                nav_about: "About",
+                nav_services: "Services",
+                nav_work: "Work",
+                nav_cta: "Get In Touch",
+                hero_pill: "Available Now",
+                hero_desc: "World-class agency quality in an exclusive personal service format by <strong>Jajang Nurjaman</strong>.",
+                hero_btn: "Start Collaboration",
+                about_pill: "Personal Agency",
+                about_title: "One Person,<br>Global Agency Standards.",
+                about_desc1: "I am Jajang Nurjaman. At bangjeje.dev, I combine high-end designer visual sharpness with the technical prowess of a professional app developer.",
+                about_desc2: "Forget slow agency bureaucracy. Here, you get direct communication with the executor, an agile process, and uncompromisingly precise results.",
+                about_btn: "Consult Now",
+                services_title: "Core Services",
+                s1_title: "UI/UX Design",
+                s1_desc: "Creating intuitive, functional digital experiences with a premium aesthetic that strengthens your brand.",
+                s2_title: "Graphic Design",
+                s2_desc: "Strong visual branding, from logo identities to elegant and high-class digital marketing materials.",
+                s3_title: "Web & App Dev",
+                s3_desc: "Building digital platforms with high performance, clean code, and perfect responsiveness on every device.",
+                portfolio_title: "Selected Work",
+                testi_title: "Testimonials",
+                testi_sub: "What people say about working with me",
+                testi_q1: "\"Jajang is a very talented animator, script writer, and graphic designer. His creativity and ability to bring ideas into visual form make his work stand out.\"",
+                testi_p1: "Franchise Owner — Supermarket GAPS Diet Indonesia",
+                testi_q2: "\"Whenever Jajang works on a project, he brings unique ideas and delivers meaningful results. His positive attitude and dedication make every collaboration enjoyable.\"",
+                testi_p2: "Head of HR | Strategic People Systems & Business Performance",
+                testi_q3: "\"Jajang is an exceptional UI/UX Designer and Motion Artist. His ability to turn complex ideas into intuitive designs and engaging animations makes him a valuable collaborator.\"",
+                testi_p3: "Sr. UI/UX Designer & Full Stack Developer",
+                cta_title: "Have a Big Idea?<br>Let's Make It Real.",
+                cta_desc: "Consult your design or development needs with me now.",
+                cta_btn: "Contact Me Now",
+                footer_motto: "Building Design. Code. Motion. with precise personal craftsmanship.",
+                copyright: "&copy; 2024 bangjeje.dev | Design. Code. Motion. from Indonesia."
+            }
+        };
+
+        let currentLang = 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${lang}`).classList.add('active');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+
+            document.documentElement.lang = lang;
+        }
+
+        function openModal(serviceKey) {
+            const data = servicesData[currentLang][serviceKey];
+            const modalBody = document.getElementById('modal-body');
+            
+            let badgesHtml = data.badges.map(cap => `<span class="cap-badge">${cap}</span>`).join('');
+            
+            modalBody.innerHTML = `
+                <h2 style="font-size: 2.2rem; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 20px; font-weight: 700; color: #000;">${data.title}</h2>
+                <p style="font-size: 1.1rem; opacity: 0.8; color: #555; margin-bottom: 30px;">${data.desc}</p>
+                <div style="margin-top: 40px; color: #000; font-weight: 700; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">${currentLang === 'id' ? 'Keahlian Utama' : 'Core Capabilities'}</div>
+                <div style="display: flex; flex-wrap: wrap; margin-top: 15px;">
+                    ${badgesHtml}
+                </div>
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 30px 0; font-size: 0.95rem; border-left: 4px solid #000;">
+                    ${data.scope}
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="https://wa.me/62281288137369" target="_blank" class="btn" style="width: 100%; text-align: center;">${data.cta}</a>
+                </div>
+            `;
+            
+            const modalOverlay = document.getElementById('service-modal');
+            modalOverlay.style.display = 'flex';
+            setTimeout(() => {
+                modalOverlay.classList.add('active');
+                document.body.classList.add('modal-open');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modalOverlay = document.getElementById('service-modal');
+            modalOverlay.classList.remove('active');
+            document.body.classList.remove('modal-open');
+            setTimeout(() => {
+                modalOverlay.style.display = 'none';
+            }, 500);
+        }
+
+        function closeModalOnOverlay(event) {
+            if (event.target.id === 'service-modal') {
+                closeModal();
+            }
+        }
+
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        };
+
+        const revealObserver = new IntersectionObserver(revealCallback, {
+            threshold: 0.05
+        });
+
+        const handleNavbarScroll = () => {
+            const nav = document.getElementById('navbar');
+            if (nav) {
+                if (window.scrollY > 50) {
+                    nav.classList.add('scrolled');
+                } else {
+                    nav.classList.remove('scrolled');
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+            window.addEventListener('scroll', handleNavbarScroll);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
